@@ -4,7 +4,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "dprint fmt && vite build"
+        "build": "dprint fmt && vite build && node scripts/precompress.mjs"
     },
     "dependencies": {
         "leaflet": "^1.9.4",

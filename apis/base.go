@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"mime"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -167,6 +168,61 @@ func Static(fsys fs.FS, indexFallback bool) func(*core.RequestEvent) error {
 		}
 
 		return fileErr
+	}
+}
+
+// precompressedStatic returns a middleware that serves a precompressed
+// sibling of the requested fsys file (eg. "app.js.br" for "app.js")
+// when the client supports the encoding.
+//
+// If there is no such sibling (or the client doesn't support the encoding),
+// the middleware simply proceeds to the next handler in the chain.
+func precompressedStatic(fsys fs.FS) func(*core.RequestEvent) error {
+	encodings := []struct {
+		name string
+		ext  string
+	}{
+		{"br", ".br"},
+	}
+
+	return func(e *core.RequestEvent) error {
+		if e.Request.Method != http.MethodGet && e.Request.Method != http.MethodHead {
+			return e.Next()
+		}
+
+		filename := e.Request.PathValue(StaticWildcardParam)
+		filename = filepath.ToSlash(filepath.Clean(strings.TrimPrefix(filename, "/")))
+		if filename == "" || filename == "." || strings.HasPrefix(filename, "..") {
+			return e.Next()
+		}
+
+		// the Content-Type must be derived from the original filename
+		// since the compressed sibling extension is not a registered mime type
+		ctype := mime.TypeByExtension(filepath.Ext(filename))
+		if ctype == "" {
+			return e.Next()
+		}
+
+		acceptEncoding := e.Request.Header.Get("Accept-Encoding")
+
+		for _, enc := range encodings {
+			if !strings.Contains(acceptEncoding, enc.name) {
+				continue
+			}
+
+			fi, err := fs.Stat(fsys, filename+enc.ext)
+			if err != nil || fi.IsDir() {
+				continue
+			}
+
+			e.Response.Header().Set("Content-Type", ctype)
+			e.Response.Header().Set("Content-Encoding", enc.name)
+			e.Response.Header().Add("Vary", "Accept-Encoding")
+
+			return e.FileFS(fsys, filename+enc.ext)
+		}
+
+		return e.Next()
 	}
 }
 

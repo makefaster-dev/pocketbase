@@ -96,6 +96,7 @@ func Serve(app core.App, config ServeConfig) error {
 
 				return e.Next()
 			}).
+			BindFunc(precompressedStatic(ui.DistDirFS)).
 			Bind(Gzip())
 	}
 
