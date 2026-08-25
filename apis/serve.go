@@ -83,11 +83,15 @@ func Serve(app core.App, config ServeConfig) error {
 	if ui.DistDirFS != nil {
 		pbRouter.GET("/_/{path...}", Static(ui.DistDirFS, false)).
 			BindFunc(func(e *core.RequestEvent) error {
-				if !e.App.IsDev() &&
-					// exclude root path
-					e.Request.PathValue(StaticWildcardParam) != "" &&
-					e.Response.Header().Get("Cache-Control") == "" {
-					e.Response.Header().Set("Cache-Control", "max-age=1209600, stale-while-revalidate=86400")
+				if !e.App.IsDev() && e.Response.Header().Get("Cache-Control") == "" {
+					if e.Request.PathValue(StaticWildcardParam) != "" {
+						e.Response.Header().Set("Cache-Control", "max-age=1209600, stale-while-revalidate=86400")
+					} else {
+						// short freshness window for the root html document so that
+						// frequent revisits can skip the request entirely while still
+						// picking up new releases shortly after an upgrade
+						e.Response.Header().Set("Cache-Control", "max-age=300, stale-while-revalidate=300")
+					}
 				}
 
 				if e.Response.Header().Get("Content-Security-Policy") == "" {
