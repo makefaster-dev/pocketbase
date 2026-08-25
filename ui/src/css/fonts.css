@@ -1,7 +1,59 @@
+/* the icon font is split into unicode-range chunks so that a page only
+   downloads the glyph ranges for the icons it actually renders */
 @font-face {
     font-display: block;
     font-family: "remixicon";
-    src: url("/fonts/remixicon/remixicon.woff2?t=1734404658139") format("woff2");
+    src: url("/fonts/remixicon/remixicon-part0.woff2?t=1734404658139") format("woff2");
+    unicode-range: U+EA00-EB7F;
+}
+
+@font-face {
+    font-display: block;
+    font-family: "remixicon";
+    src: url("/fonts/remixicon/remixicon-part1.woff2?t=1734404658139") format("woff2");
+    unicode-range: U+EB80-ECFF;
+}
+
+@font-face {
+    font-display: block;
+    font-family: "remixicon";
+    src: url("/fonts/remixicon/remixicon-part2.woff2?t=1734404658139") format("woff2");
+    unicode-range: U+ED00-EE7F;
+}
+
+@font-face {
+    font-display: block;
+    font-family: "remixicon";
+    src: url("/fonts/remixicon/remixicon-part3.woff2?t=1734404658139") format("woff2");
+    unicode-range: U+EE80-EFFF;
+}
+
+@font-face {
+    font-display: block;
+    font-family: "remixicon";
+    src: url("/fonts/remixicon/remixicon-part4.woff2?t=1734404658139") format("woff2");
+    unicode-range: U+F000-F17F;
+}
+
+@font-face {
+    font-display: block;
+    font-family: "remixicon";
+    src: url("/fonts/remixicon/remixicon-part5.woff2?t=1734404658139") format("woff2");
+    unicode-range: U+F180-F2FF;
+}
+
+@font-face {
+    font-display: block;
+    font-family: "remixicon";
+    src: url("/fonts/remixicon/remixicon-part6.woff2?t=1734404658139") format("woff2");
+    unicode-range: U+F300-F47F;
+}
+
+@font-face {
+    font-display: block;
+    font-family: "remixicon";
+    src: url("/fonts/remixicon/remixicon-part7.woff2?t=1734404658139") format("woff2");
+    unicode-range: U+F480-F5FF;
 }
 
 /* ---------------------------------------------------------------- */
