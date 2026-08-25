@@ -16,6 +16,9 @@ export function logsChart(logsSettings) {
 
         logsSettings.isChartLoading = true;
 
+        // lazy load the chart library only when the chart is actually visible
+        await app.utils.loadUplot();
+
         try {
             const normalizedFilter = (logsSettings.presets || []).concat(
                 app.utils.normalizeSearchFilter(logsSettings.filter, ["level", "message", "data"]),

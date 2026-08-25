@@ -22,60 +22,7 @@ import "./base/select";
 import "./base/formattedDate";
 import "./base/refreshButton";
 import "./base/searchHistoryButton";
-import "./base/s3Test";
-import "./base/s3ConfigFields";
-import "./base/leaflet";
-import "./base/tinymce";
-import "./base/colorPicker";
-import "./base/ruleField";
 import "./base/credits";
-import "./base/searchbar";
-import "./base/uploadedFileThumb";
-import "./base/filePreviewModal";
-import "./base/erd";
-import "./base/pageSidebar";
-import "./apiPreview/apiPreviewModal";
-import "./settings/mail/mailTestModal";
-import "./settings/sync/importCollectionsReviewModal";
-import "./records/recordSummary";
-import "./records/recordsSearchbar";
-import "./records/recordFileThumb";
-import "./records/recordFilePickerModal";
-import "./records/recordsPickerModal";
-import "./records/recordPreviewModal";
-import "./records/recordImpersonateModal";
-import "./records/recordUpsertModal";
-import "./records/recordsList";
-import "./base/fieldSettings";
-import "./fields/text/init";
-import "./fields/editor/init";
-import "./fields/number/init";
-import "./fields/bool/init";
-import "./fields/email/init";
-import "./fields/url/init";
-import "./fields/date/init";
-import "./fields/autodate/init";
-import "./fields/file/init";
-import "./fields/relation/init";
-import "./fields/select/init";
-import "./fields/json/init";
-import "./fields/geoPoint/init";
-import "./fields/password/init";
-import "./collections/indexUpsertModal";
-import "./collections/collectionUpsertModal";
-import "./collections/addCollectionFieldButton";
-import "./collections/autocomplete.utils";
-import "./collections/providerPickerModal";
-import "./collections/providerSettingsModal";
-import "./collections/collectionChangesConfirmationModal";
-import "./collections/collectionsOverviewModal";
-import "./collections/oauth2/microsoftOptions";
-import "./collections/oauth2/larkOptions";
-import "./collections/oauth2/selfhostOptions";
-import "./collections/oauth2/oidcOptions";
-import "./collections/oauth2/appleOptions";
-import "./logs/logsSettingsModal";
-import "./logs/logPreviewModal";
 import { appHeader } from "./base/appHeader";
 import { initRouter } from "./router";
 
@@ -145,3 +92,13 @@ document.body.appendChild(t.script({
         app.store._ready = true;
     },
 }));
+
+// start fetching the authenticated screens chunk early for signed-in
+// superusers so that the first route render doesn't have to wait for it
+if (app.pb?.authStore?.isValid) {
+    import("./authenticated");
+}
+
+// prewarm the lazy loaded syntax highlighter without blocking the initial render
+// (it is needed as soon as a code block or code editor is displayed)
+window.requestIdleCallback ? window.requestIdleCallback(() => app.utils.loadPrism()) : app.utils.loadPrism();

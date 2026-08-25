@@ -9,21 +9,118 @@ window.addEventListener("hashchange", () => {
 
 // https://prismjs.com/extending.html
 // https://prismjs.com/tokens
-Prism.languages.pbrule = {
-    "string": Prism.languages.js.string,
-    "number": Prism.languages.js.number,
-    "function": Prism.languages.js.function,
-    "boolean": /\b(?:true|false)\b/i,
-    "constant": /\b(?:null)\b/i,
-    "comment": {
-        pattern: /\/\/.*/,
-        greedy: true,
-    },
-    "italic": /_via_|\:\w+/,
-    "keyword": /&&|\|\||\??(?:!~|!=|>=|<=|=|~|>|>|<)(?=[@\w\s]|$)/,
-};
+function registerPrismExtensions() {
+    Prism.languages.pbrule = {
+        "string": Prism.languages.js.string,
+        "number": Prism.languages.js.number,
+        "function": Prism.languages.js.function,
+        "boolean": /\b(?:true|false)\b/i,
+        "constant": /\b(?:null)\b/i,
+        "comment": {
+            pattern: /\/\/.*/,
+            greedy: true,
+        },
+        "italic": /_via_|\:\w+/,
+        "keyword": /&&|\|\||\??(?:!~|!=|>=|<=|=|~|>|>|<)(?=[@\w\s]|$)/,
+    };
+}
+
+const loadedAssets = {};
+
+function loadExternalAsset(url, factory) {
+    if (!loadedAssets[url]) {
+        loadedAssets[url] = new Promise((resolve, reject) => {
+            const el = factory();
+            el.onload = () => resolve();
+            el.onerror = (err) => {
+                delete loadedAssets[url];
+                reject(err);
+            };
+            document.head.appendChild(el);
+        });
+    }
+    return loadedAssets[url];
+}
+
+let prismPromise;
+let uplotPromise;
 
 const utils = {
+    /**
+     * Loads an external script (only once) and resolves when it is ready.
+     *
+     * @param  {String} src
+     * @return {Promise}
+     */
+    loadScript(src) {
+        return loadExternalAsset(src, () => {
+            const script = document.createElement("script");
+            script.src = src;
+            return script;
+        });
+    },
+
+    /**
+     * Loads an external stylesheet (only once) and resolves when it is ready.
+     *
+     * @param  {String} href
+     * @return {Promise}
+     */
+    loadStylesheet(href) {
+        return loadExternalAsset(href, () => {
+            const link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = href;
+            return link;
+        });
+    },
+
+    /**
+     * Loads the Prism syntax highlighter (only once) together with
+     * the app specific language extensions.
+     *
+     * @return {Promise}
+     */
+    loadPrism() {
+        if (!prismPromise) {
+            // prevent the auto highlightAll() call on load (aka. the "data-manual" mode)
+            window.Prism = window.Prism || {};
+            window.Prism.manual = true;
+
+            prismPromise = utils.loadScript("./libs/prism/prism.js").then(() => {
+                registerPrismExtensions();
+            });
+        }
+        return prismPromise;
+    },
+
+    /**
+     * Loads the uPlot chart library (only once) together with its stylesheet.
+     *
+     * @return {Promise}
+     */
+    loadUplot() {
+        if (!uplotPromise) {
+            uplotPromise = Promise.all([
+                utils.loadScript("./libs/uplot/uplot.iife.js"),
+                utils.loadStylesheet("./libs/uplot/uplot.css"),
+            ]);
+        }
+        return uplotPromise;
+    },
+
+    /**
+     * Escapes unsafe HTML characters in the provided string.
+     *
+     * @param  {String} str
+     * @return {String}
+     */
+    escapeHTML(str) {
+        const p = document.createElement("p");
+        p.textContent = str;
+        return p.innerHTML;
+    },
+
     /**
      * Checks whether value is plain object.
      *

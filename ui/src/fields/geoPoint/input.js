@@ -9,6 +9,7 @@ export function input(props) {
 
     const local = store({
         showMap: false,
+        leafletLoaded: !!app.components?.leaflet,
     });
 
     return t.div(
@@ -82,6 +83,18 @@ export function input(props) {
                 () => {
                     if (!local.showMap) {
                         return;
+                    }
+
+                    // lazy load the map library chunk the first time a map is shown
+                    if (!local.leafletLoaded) {
+                        import("../../base/leaflet").then(() => {
+                            local.leafletLoaded = true;
+                        });
+
+                        return t.div(
+                            { className: "field-list-item p-0 flex-center", style: "height: 250px" },
+                            t.span({ className: "loader" }),
+                        );
                     }
 
                     return t.div(

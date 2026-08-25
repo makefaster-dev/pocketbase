@@ -1,14 +1,19 @@
 import { pageSuperuserLogin } from "@/auth/pageSuperuserLogin";
-import { pageCollections } from "@/collections/pageCollections";
-import { pageLogs } from "@/logs/pageLogs";
-import { pageApplicationSettings } from "@/settings/application/pageApplicationSettings";
-import { pageBackupsSettings } from "@/settings/backups/pageBackupsSettings";
-import { pageCronsSettings } from "@/settings/crons/pageCronsSettings";
-import { pageMailSettings } from "@/settings/mail/pageMailSettings";
-import { pageSQLConsole } from "@/settings/sql/pageSQLConsole";
-import { pageStorageSettings } from "@/settings/storage/pageStorageSettings";
-import { pageExportCollections } from "@/settings/sync/pageExportCollections";
-import { pageImportCollections } from "@/settings/sync/pageImportCollections";
+
+// The authenticated screens live in a single lazily loaded chunk so that
+// signed-out visitors don't download them (see authenticated.js).
+function loadAuthenticated() {
+    return import("@/authenticated");
+}
+
+// authenticatedPage returns a route handler that loads the authenticated
+// chunk (only once) and then renders the page with the provided name.
+function authenticatedPage(name) {
+    return async (route) => {
+        const pages = await loadAuthenticated();
+        return pages[name](route);
+    };
+}
 
 window.app = window.app || {};
 window.app.routes = window.app.routes || {};
@@ -162,13 +167,13 @@ app.routes.blank("#/auth/oauth2-redirect-failure", async (route) => {
     return pageOAuth2RedirectFailure(route);
 });
 
-app.routes.superuserOnly("#/collections", pageCollections);
-app.routes.superuserOnly("#/logs", pageLogs);
-app.routes.superuserOnly("#/settings", pageApplicationSettings);
-app.routes.superuserOnly("#/settings/mail", pageMailSettings);
-app.routes.superuserOnly("#/settings/storage", pageStorageSettings);
-app.routes.superuserOnly("#/settings/backups", pageBackupsSettings);
-app.routes.superuserOnly("#/settings/crons", pageCronsSettings);
-app.routes.superuserOnly("#/settings/export-collections", pageExportCollections);
-app.routes.superuserOnly("#/settings/import-collections", pageImportCollections);
-app.routes.superuserOnly("#/settings/sql", pageSQLConsole);
+app.routes.superuserOnly("#/collections", authenticatedPage("pageCollections"));
+app.routes.superuserOnly("#/logs", authenticatedPage("pageLogs"));
+app.routes.superuserOnly("#/settings", authenticatedPage("pageApplicationSettings"));
+app.routes.superuserOnly("#/settings/mail", authenticatedPage("pageMailSettings"));
+app.routes.superuserOnly("#/settings/storage", authenticatedPage("pageStorageSettings"));
+app.routes.superuserOnly("#/settings/backups", authenticatedPage("pageBackupsSettings"));
+app.routes.superuserOnly("#/settings/crons", authenticatedPage("pageCronsSettings"));
+app.routes.superuserOnly("#/settings/export-collections", authenticatedPage("pageExportCollections"));
+app.routes.superuserOnly("#/settings/import-collections", authenticatedPage("pageImportCollections"));
+app.routes.superuserOnly("#/settings/sql", authenticatedPage("pageSQLConsole"));
