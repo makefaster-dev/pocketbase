@@ -145,3 +145,7 @@ document.body.appendChild(t.script({
         app.store._ready = true;
     },
 }));
+
+// prewarm the lazy loaded syntax highlighter without blocking the initial render
+// (it is needed as soon as a code block or code editor is displayed)
+window.requestIdleCallback ? window.requestIdleCallback(() => app.utils.loadPrism()) : app.utils.loadPrism();

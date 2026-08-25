@@ -66,6 +66,12 @@ window.app.components.codeBlock = function(propsArg = {}) {
 function highlight(content, language) {
     content = typeof content == "string" ? content : "";
 
+    // fallback to the escaped raw content if the lazy loaded highlighter is not ready yet
+    if (!window.Prism?.highlight) {
+        app.utils.loadPrism();
+        return app.utils.escapeHTML(content);
+    }
+
     // @see https://prismjs.com/plugins/normalize-whitespace
     content = Prism.plugins.NormalizeWhitespace.normalize(content, {
         "remove-trailing": true,

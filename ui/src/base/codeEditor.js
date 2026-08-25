@@ -412,6 +412,12 @@ function highlight(content, language) {
         return "";
     }
 
+    // fallback to the escaped raw content if the lazy loaded highlighter is not ready yet
+    if (!window.Prism?.highlight) {
+        app.utils.loadPrism();
+        return app.utils.escapeHTML(content);
+    }
+
     if (
         !Prism.languages[language]
         // fallback to plain to avoid performance issues with large text blocks
