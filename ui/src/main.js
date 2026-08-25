@@ -24,7 +24,6 @@ import "./base/refreshButton";
 import "./base/searchHistoryButton";
 import "./base/s3Test";
 import "./base/s3ConfigFields";
-import "./base/leaflet";
 import "./base/tinymce";
 import "./base/colorPicker";
 import "./base/ruleField";
