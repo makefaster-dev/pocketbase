@@ -1,0 +1,67 @@
+// Component registrations and pages that only authenticated superusers can
+// ever see. The module is imported lazily (see router.js) so that signed-out
+// visitors don't have to download the entire admin suite just to render the
+// login/installer screens.
+import "./base/s3Test";
+import "./base/s3ConfigFields";
+import "./base/tinymce";
+import "./base/colorPicker";
+import "./base/ruleField";
+import "./base/searchbar";
+import "./base/uploadedFileThumb";
+import "./base/filePreviewModal";
+import "./base/erd";
+import "./base/pageSidebar";
+import "./apiPreview/apiPreviewModal";
+import "./settings/mail/mailTestModal";
+import "./settings/sync/importCollectionsReviewModal";
+import "./records/recordSummary";
+import "./records/recordsSearchbar";
+import "./records/recordFileThumb";
+import "./records/recordFilePickerModal";
+import "./records/recordsPickerModal";
+import "./records/recordPreviewModal";
+import "./records/recordImpersonateModal";
+import "./records/recordUpsertModal";
+import "./records/recordsList";
+import "./base/fieldSettings";
+import "./fields/text/init";
+import "./fields/editor/init";
+import "./fields/number/init";
+import "./fields/bool/init";
+import "./fields/email/init";
+import "./fields/url/init";
+import "./fields/date/init";
+import "./fields/autodate/init";
+import "./fields/file/init";
+import "./fields/relation/init";
+import "./fields/select/init";
+import "./fields/json/init";
+import "./fields/geoPoint/init";
+import "./fields/password/init";
+import "./collections/indexUpsertModal";
+import "./collections/collectionUpsertModal";
+import "./collections/addCollectionFieldButton";
+import "./collections/autocomplete.utils";
+import "./collections/providerPickerModal";
+import "./collections/providerSettingsModal";
+import "./collections/collectionChangesConfirmationModal";
+import "./collections/collectionsOverviewModal";
+import "./collections/oauth2/microsoftOptions";
+import "./collections/oauth2/larkOptions";
+import "./collections/oauth2/selfhostOptions";
+import "./collections/oauth2/oidcOptions";
+import "./collections/oauth2/appleOptions";
+import "./logs/logsSettingsModal";
+import "./logs/logPreviewModal";
+
+export { pageCollections } from "./collections/pageCollections";
+export { pageLogs } from "./logs/pageLogs";
+export { pageApplicationSettings } from "./settings/application/pageApplicationSettings";
+export { pageBackupsSettings } from "./settings/backups/pageBackupsSettings";
+export { pageCronsSettings } from "./settings/crons/pageCronsSettings";
+export { pageMailSettings } from "./settings/mail/pageMailSettings";
+export { pageSQLConsole } from "./settings/sql/pageSQLConsole";
+export { pageStorageSettings } from "./settings/storage/pageStorageSettings";
+export { pageExportCollections } from "./settings/sync/pageExportCollections";
+export { pageImportCollections } from "./settings/sync/pageImportCollections";
